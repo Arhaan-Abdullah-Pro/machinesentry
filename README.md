@@ -1,5 +1,9 @@
 # MachineSentry
 
+[![CI](https://github.com/Arhaan-Abdullah-Pro/machinesentry/actions/workflows/ci.yml/badge.svg)](https://github.com/Arhaan-Abdullah-Pro/machinesentry/actions/workflows/ci.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-green.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+
 **From sensor CSV to a maintenance decision in two minutes.**
 
 MachineSentry turns raw equipment telemetry into a ranked list of assets to
@@ -62,6 +66,12 @@ machinesentry check sensors.csv --asset-col asset_id --report report.html
 
 One pump is healthy; the other degrades over 60 days. MachineSentry should
 rank the degrading pump first with vibration/temperature as top reasons.
+
+## Worked example: NASA C-MAPSS turbofan
+
+`examples/cmapss_example.py` scores every engine in the C-MAPSS FD001
+turbofan degradation dataset and ranks the engines closest to failure first.
+See the script header for the download link and usage.
 
 ## Roadmap
 
