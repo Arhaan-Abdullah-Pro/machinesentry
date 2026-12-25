@@ -60,3 +60,20 @@ class TestQualityAndReports(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestCli(unittest.TestCase):
+    def test_json_output(self):
+        import io, json, tempfile
+        from contextlib import redirect_stdout
+        from machinesentry.cli import main
+
+        with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False) as fh:
+            make_frame(True).to_csv(fh.name, index=False)
+            path = fh.name
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = main(["check", path, "--asset-col", "asset_id", "--json"])
+        self.assertEqual(code, 0)
+        payload = json.loads(buf.getvalue())
+        self.assertEqual(payload["assets"][0]["status"], "inspect")
