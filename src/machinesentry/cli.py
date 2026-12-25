@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+import tomllib
 from pathlib import Path
 
 import pandas as pd
@@ -27,8 +29,16 @@ def main(argv: list[str] | None = None) -> int:
     check.add_argument("--asset-col", default=None)
     check.add_argument("--sensors", default=None, help="Comma-separated sensor columns")
     check.add_argument("--report", default=None, help="Write an HTML (.html) or Markdown (.md) report")
+    check.add_argument("--json", action="store_true", help="Print results as JSON")
+    check.add_argument("--config", default=None, help="TOML config: time_col, asset_col, sensors")
     args = parser.parse_args(argv)
 
+    if args.config:
+        cfg = tomllib.loads(Path(args.config).read_text(encoding="utf-8"))
+        args.time_col = cfg.get("time_col", args.time_col)
+        args.asset_col = cfg.get("asset_col", args.asset_col)
+        if cfg.get("sensors") and not args.sensors:
+            args.sensors = ",".join(cfg["sensors"])
     df = _load(args.file)
     sensors = (
         [s.strip() for s in args.sensors.split(",") if s.strip()]
@@ -42,10 +52,25 @@ def main(argv: list[str] | None = None) -> int:
     assets = score_assets(df, sensors, asset_col=args.asset_col)
     issues = data_quality(df, args.time_col, sensors, asset_col=args.asset_col)
 
-    for a in assets:
-        print(f"{a.asset}: risk {a.risk:.0f}/100 ({a.status}) — {a.top_reason}")
-    for i in issues:
-        print(f"data-quality: {i.kind} x{i.count} — {i.detail}")
+    if args.json:
+        print(json.dumps({
+            "assets": [{
+                "asset": a.asset, "risk": a.risk, "status": a.status,
+                "top_reason": a.top_reason, "rows": a.rows,
+                "findings": [{
+                    "sensor": f.sensor, "drift_z": round(f.drift_z, 3),
+                    "direction": f.direction, "contribution": round(f.contribution, 3),
+                } for f in a.findings],
+            } for a in assets],
+            "data_quality": [
+                {"kind": i.kind, "detail": i.detail, "count": i.count} for i in issues
+            ],
+        }, indent=2))
+    else:
+        for a in assets:
+            print(f"{a.asset}: risk {a.risk:.0f}/100 ({a.status}) — {a.top_reason}")
+        for i in issues:
+            print(f"data-quality: {i.kind} x{i.count} — {i.detail}")
 
     if args.report:
         out = Path(args.report)
@@ -55,7 +80,8 @@ def main(argv: list[str] | None = None) -> int:
             else markdown_report(assets, issues, args.file)
         )
         out.write_text(text, encoding="utf-8")
-        print(f"Report written to {out}")
+        if not args.json:
+            print(f"Report written to {out}")
     return 0
 
 
