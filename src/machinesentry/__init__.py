@@ -7,7 +7,7 @@ __all__ = [
     "AssetHealth",
     "QualityIssue",
     "SensorFinding",
+    "__version__",
     "data_quality",
     "score_assets",
-    "__version__",
 ]
