@@ -24,9 +24,9 @@ def markdown_report(
         lines.append("- No issues detected.")
     lines += [
         "",
-        "_Risk is baseline drift, not a failure probability. Inspect high-risk "
+        ("_Risk is baseline drift, not a failure probability. Inspect high-risk "
         "assets and record what you find — that feedback is what makes the "
-        "next report smarter._",
+        "next report smarter._"),
         "",
     ]
     return "\n".join(lines)
