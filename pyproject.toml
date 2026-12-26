@@ -18,7 +18,7 @@ classifiers = [
   "Programming Language :: Python :: 3",
   "Topic :: Scientific/Engineering",
 ]
-dependencies = ["numpy>=1.24", "pandas>=2.0"]
+dependencies = ["numpy>=1.24", "pandas>=2.0", "tomli>=2.0; python_version < '3.11'"]
 
 [project.optional-dependencies]
 parquet = ["pyarrow"]
