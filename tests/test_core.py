@@ -64,8 +64,11 @@ if __name__ == "__main__":
 
 class TestCli(unittest.TestCase):
     def test_json_output(self):
-        import io, json, tempfile
+        import io
+        import json
+        import tempfile
         from contextlib import redirect_stdout
+
         from machinesentry.cli import main
 
         with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False) as fh:
