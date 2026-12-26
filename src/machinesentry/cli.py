@@ -5,10 +5,14 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import tomllib
 from pathlib import Path
 
 import pandas as pd
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.10
+    import tomli as tomllib
 
 from .core import data_quality, infer_sensor_cols, score_assets
 from .report import html_report, markdown_report
